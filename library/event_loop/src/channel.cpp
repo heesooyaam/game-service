@@ -56,7 +56,7 @@ namespace NEventLoop {
 
     void TChannel::enable_reading() {
         uint32_t prev_events = events_;
-        events_ |= EPOLLIN | EPOLLRDHUP;        
+        events_ |= EPOLLIN | EPOLLRDHUP;      
         event_loop_.update_channel(*this, prev_events);
     }
 

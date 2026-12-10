@@ -127,6 +127,9 @@ namespace NEventLoop {
             }
             
         } else {
+            if (prev_events == channel.events()) {
+                return;
+            }
 
             try {
                 poller_.modify(channel);

@@ -26,7 +26,6 @@ namespace {
 
 }
 
-//toDO: read about flags && errno
 namespace NEventLoop::NIO {
 
     int32_t TSocket::fd() const noexcept {
@@ -34,6 +33,10 @@ namespace NEventLoop::NIO {
     }
 
     TIOResult TSocket::recv(std::span<std::byte> buffer) {
+        if (buffer.empty()) {
+            return {EIOStatus::SUCCESS, 0};
+        }
+
         const ptrdiff_t bytes_received = ::recv(
             fd_.get(),
             buffer.data(),
@@ -64,6 +67,10 @@ namespace NEventLoop::NIO {
     }
 
     TIOResult TSocket::send(std::span<const std::byte> buffer) {
+        if (buffer.empty()) {
+            return {EIOStatus::SUCCESS, 0};
+        }
+
         const ptrdiff_t bytes_sent = ::send(
             fd_.get(),
             buffer.data(),
@@ -71,12 +78,8 @@ namespace NEventLoop::NIO {
             MSG_NOSIGNAL
         );
 
-        if (bytes_sent > 0) {
+        if (bytes_sent >= 0) {
             return {EIOStatus::SUCCESS, static_cast<size_t>(bytes_sent)};
-        }
-
-        if (bytes_sent == 0) {
-            return {EIOStatus::CLOSED, 0};
         }
 
         if (errno == EINTR) {

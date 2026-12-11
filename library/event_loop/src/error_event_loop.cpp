@@ -54,4 +54,43 @@ namespace NEventLoop::NError {
         )
     {}
 
+    TConnectionError::TConnectionError(std::string_view msg)
+        : TEventLoopError(
+            "CONNECTION ERROR",
+            msg
+        )
+    {}
+
+    TConnectionInvalidCallbackError::TConnectionInvalidCallbackError()
+        : TConnectionError(
+            "Data handler callback or close callback is not set"
+        )
+    {}
+
+    TConnectionBadStateError::TConnectionBadStateError(
+        std::string_view operation
+    )
+        : TConnectionError(
+            std::format(
+                "Operation '{}' is not allowed in the current connection state",
+                operation
+            )
+        )
+    {}
+
+    TConnectionWriteBufferOverflowError::TConnectionWriteBufferOverflowError(
+        size_t buffer_size,
+        size_t data_size,
+        size_t max_buffer_size
+    )
+        : TConnectionError(
+            std::format(
+                "Write buffer overflow (buffer size: {}, data size: {}, max buffer size: {})",
+                buffer_size,
+                data_size,
+                max_buffer_size
+            )
+        )
+    {}
+
 } // namespace NEventLoop::NError

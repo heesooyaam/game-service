@@ -353,4 +353,61 @@ namespace NEventLoop::NTests {
         CHECK(executed);
     }
 
+        TEST_CASE(test_submit_task) {
+        TEventLoop event_loop;
+        bool executed = false;
+
+        auto future = event_loop.submit_task([&] {
+            executed = true;
+            event_loop.stop();
+        });
+
+        event_loop.run();
+        future.get();
+
+        CHECK(executed);
+    }
+
+    TEST_CASE(test_submit_task_exception) {
+        TEventLoop event_loop;
+        bool executed = false;
+
+        auto future = event_loop.submit_task([] {
+            throw std::runtime_error("test error");
+        });
+
+        event_loop.add_task([&] {
+            executed = true;
+            event_loop.stop();
+        });
+
+        event_loop.run();
+
+        CHECK_THROWS_AS(
+            future.get(),
+            std::runtime_error
+        );
+
+        CHECK(executed);
+    }
+
+    TEST_CASE(test_submit_task_from_another_thread) {
+        TEventLoop event_loop;
+        bool executed = false;
+
+        std::thread thread([&] {
+            event_loop.run();
+        });
+
+        auto future = event_loop.submit_task([&] {
+            executed = true;
+            event_loop.stop();
+        });
+
+        thread.join();
+        future.get();
+
+        CHECK(executed);
+    }
+
 } // namespace NEventLoop::NTests

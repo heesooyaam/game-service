@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
 #include <stdexcept>
 #include <string_view>
 
@@ -33,6 +35,30 @@ namespace NEventLoop::NError {
     class TEpollWaitEventError : public TEventLoopError {
     public:
         TEpollWaitEventError(const int32_t error_code);
+    };
+
+    class TConnectionError : public TEventLoopError {
+    protected:
+        explicit TConnectionError(std::string_view msg);
+    };
+
+    class TConnectionInvalidCallbackError : public TConnectionError {
+    public:
+        TConnectionInvalidCallbackError();
+    };
+
+    class TConnectionBadStateError : public TConnectionError {
+    public:
+        explicit TConnectionBadStateError(std::string_view operation);
+    };
+
+    class TConnectionWriteBufferOverflowError : public TConnectionError {
+    public:
+        TConnectionWriteBufferOverflowError(
+            size_t buffer_size,
+            size_t data_size,
+            size_t max_buffer_size
+        );
     };
 
 } // namespace NEventLoop::NError

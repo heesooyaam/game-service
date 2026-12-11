@@ -3,7 +3,10 @@
 #include <library/event_loop/error_event_loop.h>
 
 #include <cassert>
+#include <exception>
 #include <mutex>
+#include <new>
+#include <utility>
 
 namespace {
 
@@ -67,7 +70,7 @@ namespace NEventLoop {
         }
     }
 
-    void TEventLoop::stop() {
+    void TEventLoop::stop() noexcept {
         running_ = false;
         notifier_.notify();
     }
@@ -79,6 +82,20 @@ namespace NEventLoop {
         }
 
         notifier_.notify();
+    }
+
+    std::future<void> TEventLoop::submit_task(TPendingTask task) {
+        auto packaged_task_ptr = std::make_shared<std::packaged_task<void()>>(
+            std::move(task)
+        );
+
+        auto future = packaged_task_ptr->get_future();
+
+        add_task([packaged_task_ptr = std::move(packaged_task_ptr)] {
+            (*packaged_task_ptr)();
+        });
+
+        return future;
     }
 
     void TEventLoop::update_channel(TChannel& channel, uint32_t prev_events) {
@@ -127,6 +144,9 @@ namespace NEventLoop {
             }
             
         } else {
+            if (prev_events == channel.events()) {
+                return;
+            }
 
             try {
                 poller_.modify(channel);

@@ -6,6 +6,7 @@
 #include <atomic>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <memory>
 #include <mutex>
 #include <unordered_map>
@@ -29,9 +30,10 @@ namespace NEventLoop {
         TEventLoop& operator=(TEventLoop&&) = delete;
 
         void run();
-        void stop();
+        void stop() noexcept;
 
         void add_task(TPendingTask task);
+        std::future<void> submit_task(TPendingTask task);
 
     private:
         friend class TChannel;

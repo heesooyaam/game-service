@@ -7,6 +7,7 @@ add_library(event_loop
     src/fd.cpp
     src/error_io.cpp
     src/error_event_loop.cpp
+    src/connection.cpp
 )
 
 target_include_directories(event_loop

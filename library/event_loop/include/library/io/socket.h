@@ -12,7 +12,7 @@ namespace NEventLoop::NIO {
 
     struct TSocketAddress {
         std::string ip;
-        std::uint16_t port = 0;
+        uint16_t port = 0;
     };
 
     enum class EIOStatus : uint8_t {
